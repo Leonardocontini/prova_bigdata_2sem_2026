@@ -1,27 +1,44 @@
-# Visualização da receita por categoria
+# Visualização
 
-> **Nota sobre os dados:** `saida/dashboard_dataset.csv` não estava disponível na pasta recebida. Para não apresentar números inventados como se fossem da MercadoFacil, os gráficos abaixo usam um **benchmark público aproximado** do Brazilian E-Commerce Public Dataset da Olist (2016–2018). Não são resultados da amostra da prova e devem ser regenerados com `dashboard_dataset.csv` quando ele estiver disponível.
+Os dois gráficos são de pizza e usam dados reais da amostra gerados pelo pipeline: a receita por
+categoria vem do `dashboard_dataset.csv` e o sentimento dos reviews vem da saída do estágio `nlp`.
 
-## Gráfico 1 — Concentração de receita
+## Gráfico 1: participação de cada categoria na receita
 
-![Participação da receita: nove maiores categorias versus demais categorias](img/concentracao_receita.png)
+![Participação de cada categoria na receita](img/participacao_faturamento.png)
 
-- **Pergunta de negócio:** Quais categorias concentram a maior parte da receita?
-- **Leitura:** Em uma análise pública do conjunto Olist, as nove maiores entre mais de 70 categorias respondem por cerca de 57% da receita; as demais ficam com aproximadamente 43%.
-- **Justificativa do tipo:** A rosca resume a participação de dois grupos que compõem o todo e destaca a concentração. Para comparar cada categoria individualmente, barras seriam mais precisas; esse detalhamento depende do CSV real.
-- **Base:** participação aproximada publicada em uma análise do conjunto Olist. Os percentuais foram arredondados.
+- **Pergunta de negócio:** a receita da MercadoFacil está concentrada em uma categoria dominante ou
+  é equilibrada entre as categorias?
+- **Leitura:** nenhuma categoria passa de 50% da receita (Livros tem 48,76%), mas Livros e
+  Eletrônicos juntas respondem por cerca de 86%, e Moda fica com 13,83%.
+- **Por que pizza:** a pergunta é sobre a parte de cada categoria no todo, e a pizza mostra isso
+  diretamente, porque as fatias somam 100% da receita (R$ 1.816,26 na amostra). Com apenas 3
+  categorias de tamanhos bem diferentes, as fatias são fáceis de distinguir, e cada rótulo traz o
+  valor em reais e o percentual. Com muitas categorias ou fatias parecidas, as barras seriam melhores.
 
-## Gráfico 2 — Receita média por grupo de categorias
+## Gráfico 2: distribuição de sentimentos dos reviews
 
-![Receita média por categoria nos grupos top 9 e demais](img/media_receita_grupos.png)
+![Distribuição de sentimentos dos reviews](img/sentimentos_pizza.png)
 
-- **Pergunta de negócio:** A receita média por categoria é equilibrada entre as categorias líderes e a cauda longa?
-- **Leitura:** Usando a receita total aproximada de R$ 13,18 milhões reportada para o conjunto Olist e a participação de 57%, a média estimada é de cerca de **R$ 835 mil** por categoria no grupo das nove líderes e **R$ 93 mil** nas demais (estimativa ilustrativa; ver conta abaixo).
-- **Justificativa do tipo:** Barras horizontais facilitam comparar os dois valores e ler os rótulos. A escala comum deixa clara a diferença entre a média das líderes e a média da cauda longa.
-- **Cálculo:** `R$ 13,18 mi × 57% ÷ 9 ≈ R$ 835 mil`; `R$ 13,18 mi × 43% ÷ 61 ≈ R$ 93 mil`. Para a conta, “mais de 70” foi aproximado para 70 categorias, portanto 61 categorias fora do top 9. O resultado é uma média de grupo, não receita de categoria individual.
+- **Pergunta de negócio:** que parte dos reviews é negativa, neutra e positiva?
+- **Leitura:** dos 15 reviews da amostra, 66,67% são negativos (10), 20,00% neutros (3) e 13,33%
+  positivos (2); os negativos sozinhos formam mais de dois terços do total.
+- **Por que pizza:** a pergunta é sobre a proporção de cada sentimento no total de reviews. Com 3
+  fatias de tamanhos bem diferentes, a proporção aparece à primeira vista, e o rótulo mostra a
+  contagem e o percentual. As cores vermelha, cinza e verde seguem a convenção negativo, neutro e
+  positivo.
 
-## Uso dos resultados da prova
+## Observações
 
-Assim que `saida/dashboard_dataset.csv` estiver disponível, os gráficos devem ser refeitos diretamente desse arquivo. No primeiro, somar `pct_share` das categorias do recorte de líderes e comparar com o restante; no segundo, exibir `revenue` por `category`, ordenado por `rank`. Isso evita misturar o benchmark externo com os resultados sintéticos da MercadoFacil.
-
-**Fontes do benchmark:** [análise do conjunto Olist com concentração por categoria e receita total](https://github.com/pai-puella/sql-ecommerce-sales-analysis) e [análise de vendas Olist que reporta R$ 1,23 milhão em Health & Beauty](https://github.com/amit690/olist-ecommerce-sql-analysis/blob/main/sql_file/04_revenue_analysis.sql). São análises públicas de terceiros sobre dados históricos; valores e metodologias podem divergir e não representam o mercado atual nem a MercadoFacil.
+- Os percentuais de receita vêm da coluna `pct_share` do `dashboard_dataset.csv`. Os valores
+  arredondados (48,76 + 37,42 + 13,83) somam 100,01, por causa do arredondamento de cada linha em
+  2 casas. Os de sentimento (66,67 + 20,00 + 13,33) somam 100,00.
+- A amostra tem 3 categorias, embora o gerador defina 5. O gráfico 1 reflete as 3 categorias
+  presentes nos 10 produtos da amostra.
+- Com apenas 15 reviews, cada review vale 6,67 pontos percentuais. A distribuição é descritiva e não
+  permite generalizar para a base completa.
+- O sentimento vem de um léxico de palavras (estágio `nlp`), que não trata negação nem pontuação. A
+  predominância de negativos mostra o que o léxico classificou, e não necessariamente a opinião dos
+  clientes.
+- Os gráficos foram gerados com `matplotlib`, que não faz parte do `requirements.txt`. Os scripts
+  estão em `scripts/`: `grafico_participacao.py` e `grafico_sentimentos_pizza.py`.
