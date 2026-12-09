@@ -1,22 +1,14 @@
-# =============================================================================
-# .gitignore — aws-lab (prova-final-big-data)
-# =============================================================================
-
-# --- Artefatos do Terraform ---
+cat > aws-lab/.gitignore <<'EOF'
 .terraform/
-.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfplan
 crash.log
 
-# --- Arquivos de variaveis com valores reais (NUNCA versionar) ---
-# Ignoramos qualquer *.tfvars, mas MANTEMOS os exemplos *.tfvars.example.
 terraform.tfvars
 *.tfvars
 !*.tfvars.example
 
-# --- Credenciais e segredos (NUNCA versionar) ---
 .env
 .env.*
 .aws/
@@ -24,8 +16,11 @@ credentials
 *.pem
 *.key
 
-# --- Python ---
 __pycache__/
 *.py[cod]
 venv/
 .venv/
+
+data/
+EOF
+git check-ignore -v aws-lab/data/escala-pequena/events.jsonl
